@@ -6,7 +6,7 @@ Cada prueba parte de una copia limpia o de Configuración → Restablecer demost
 - [ ] Ingresar como admin; ver panel con 6 pacientes, 4 citas, 3 pedidos pendientes y 3 productos con stock bajo.
 - [ ] Probar contraseña incorrecta: se muestra error y no se crea sesión. Cerrar sesión: vuelve al formulario.
 - [ ] Abrir las diez opciones de menú y confirmar que Inventario es visible. Verificar que no aparece ningún módulo retirado.
-- [ ] Crear paciente nuevo con documento único, editar teléfono, buscar por nombre/documento/teléfono y eliminarlo. No eliminar un paciente con historial.
+- [ ] Crear paciente nuevo con cédula ecuatoriana válida (módulo 10) y única; probar que una cédula inválida se rechaza, editar teléfono, buscar por nombre/documento/teléfono y eliminarlo. No eliminar un paciente con historial.
 - [ ] Crear cita con paciente y optometrista, filtrar fecha, editar estado y eliminar la cita de prueba.
 - [ ] Crear receta con OD/OI, editarla y eliminarla si no está vinculada. Rechazar eje mayor de 180 y campos requeridos vacíos.
 - [ ] Crear proveedor nuevo, editar y eliminar antes de vincular productos.

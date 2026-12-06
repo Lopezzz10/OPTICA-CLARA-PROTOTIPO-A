@@ -13,6 +13,14 @@
   const uid = () => root.crypto?.randomUUID?.() || `id-${Date.now()}-${Math.random().toString(36).slice(2)}`;
   const hash = value => root.btoa(unescape(encodeURIComponent(`demo:${value}`)));
   const clone = value => JSON.parse(JSON.stringify(value));
+  // [NUEVO] Cédula ecuatoriana: 10 dígitos, provincia 01-24 (o 30), tercer dígito < 6 y dígito verificador por módulo 10
+  function cedulaValida(cedula) {
+    if (!/^\d{10}$/.test(cedula)) return false;
+    const province = Number(cedula.slice(0, 2));
+    if (!((province >= 1 && province <= 24) || province === 30) || Number(cedula[2]) >= 6) return false;
+    const sum = [...cedula.slice(0, 9)].reduce((n, d, i) => { const v = Number(d) * (i % 2 === 0 ? 2 : 1); return n + (v > 9 ? v - 9 : v); }, 0);
+    return (10 - (sum % 10)) % 10 === Number(cedula[9]);
+  }
   function seed() {
     const date = today();
     const usuarios = [
@@ -22,12 +30,12 @@
       { id: 'u4', nombre: 'Carlos Vega', email: 'stock@optica.demo', username: 'stock', rol: 'Inventario', activo: true, password: hash('Demo1234') }
     ];
     const pacientes = [
-      ['p1', 'Sofía', 'Ramírez', '1002345678', '1992-04-12', '0991234567', 'sofia@example.test', 'Control anual.'],
-      ['p2', 'Mateo', 'García', '1002345679', '1985-09-23', '0992345678', 'mateo@example.test', 'Usa lentes de contacto.'],
-      ['p3', 'Valentina', 'López', '1002345680', '1998-02-06', '0993456789', 'valentina@example.test', 'Primera consulta.'],
-      ['p4', 'Sebastián', 'Mendoza', '1002345681', '1978-11-17', '0994567890', 'sebastian@example.test', 'Control de presbicia.'],
-      ['p5', 'Camila', 'Ortiz', '1002345682', '2000-07-01', '0995678901', 'camila@example.test', ''],
-      ['p6', 'Nicolás', 'Morales', '1002345683', '1990-03-28', '0996789012', 'nicolas@example.test', '']
+      ['p1', 'Sofía', 'Ramírez', '1002345674', '1992-04-12', '0991234567', 'sofia@example.test', 'Control anual.'],
+      ['p2', 'Mateo', 'García', '1002345682', '1985-09-23', '0992345678', 'mateo@example.test', 'Usa lentes de contacto.'],
+      ['p3', 'Valentina', 'López', '1002345690', '1998-02-06', '0993456789', 'valentina@example.test', 'Primera consulta.'],
+      ['p4', 'Sebastián', 'Mendoza', '1002345708', '1978-11-17', '0994567890', 'sebastian@example.test', 'Control de presbicia.'],
+      ['p5', 'Camila', 'Ortiz', '1002345716', '2000-07-01', '0995678901', 'camila@example.test', ''],
+      ['p6', 'Nicolás', 'Morales', '1002345724', '1990-03-28', '0996789012', 'nicolas@example.test', '']
     ].map(([id, nombre, apellidos, documento, nacimiento, telefono, email, observaciones]) => ({ id, nombre, apellidos, documento, nacimiento, telefono, email, direccion: '', observaciones, creado: `${date}T08:00:00` }));
     const productos = [
       { id: 'pr1', sku: 'MON-001', nombre: 'Montura Aura', tipo: 'Monturas', marca: 'Clara Collection', modelo: 'Olive 52', descripcion: 'Acetato verde oliva, talla 52.', compra: 35, precio: 89, stock: 3, minimo: 5, proveedor: 's1', activo: true },
@@ -51,7 +59,8 @@
     ];
     const movimientos = pedidos.filter(o => o.confirmado).flatMap(o => o.items.map(item => ({ id: uid(), producto: item.producto, tipo: 'Salida', cantidad: item.cantidad, motivo: 'Pedido demo confirmado', referencia: o.numero, usuario: 'Ana Martínez', fecha: o.fecha })));
     // Demo stocks above are the balances AFTER the seeded confirmed orders.
-    return { version: 1, usuarios, pacientes, productos, recetas, citas, pedidos, movimientos,
+    return {
+      version: 1, usuarios, pacientes, productos, recetas, citas, pedidos, movimientos,
       proveedores: [{ id: 's1', nombre: 'Óptica Distribuciones', contacto: 'María Pérez', telefono: '0991112233', email: 'distribuciones@example.test', direccion: '' }, { id: 's2', nombre: 'VisionCare Ecuador', contacto: 'Luis Soto', telefono: '0992223344', email: 'visioncare@example.test', direccion: '' }],
       auditoria: [{ id: uid(), usuario: 'Sistema', accion: 'Datos de demostración inicializados', fecha: new Date().toISOString() }],
       configuracion: { nombre: 'Óptica Clara', email: '', telefono: '', direccion: '', moneda: 'USD' }
@@ -110,6 +119,7 @@
         if (saved.id === user.id && (!saved.activo || saved.rol !== 'Administrador')) throw new Error('No puedes desactivar tu cuenta ni cambiar tu propio rol.');
         if (old?.rol === 'Administrador' && old.activo && (saved.rol !== 'Administrador' || !saved.activo) && db.usuarios.filter(u => u.rol === 'Administrador' && u.activo).length <= 1) throw new Error('Debe quedar al menos un administrador activo.');
       }
+      if (module === 'pacientes' && !cedulaValida(saved.documento)) throw new Error('Cédula ecuatoriana inválida. Revisa los 10 dígitos.');   // [NUEVO]
       if (module === 'pacientes' && db.pacientes.some(p => p.id !== saved.id && p.documento === saved.documento)) throw new Error('Este documento ya está registrado.');
       if (module === 'inventario') {
         if (db.productos.some(p => p.id !== saved.id && p.sku.toLowerCase() === saved.sku.toLowerCase())) throw new Error('El SKU ya existe.');
@@ -185,5 +195,5 @@
       return { action: `${row.tipo} de inventario: ${p.nombre}` };
     });
   }
-  root.OpticaDB = { TABLES, ROLES, today, uid, hash, seed, read, write, session, login, logout, can, save, remove, saveOrder, confirmOrder, orderStatus, movement, transact, audit };
+  root.OpticaDB = { cedulaValida, TABLES, ROLES, today, uid, hash, seed, read, write, session, login, logout, can, save, remove, saveOrder, confirmOrder, orderStatus, movement, transact, audit };
 })(typeof window !== 'undefined' ? window : globalThis);
