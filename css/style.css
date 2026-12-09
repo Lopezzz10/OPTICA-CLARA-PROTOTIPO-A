@@ -1752,7 +1752,6 @@ dialog::backdrop {
     }
 }
 
-/* [NUEVO] Agenda: vista semanal / mensual */
 .view-switch {
     display: inline-flex;
     border: 1px solid var(--border);
@@ -1949,7 +1948,6 @@ dialog::backdrop {
     }
 }
 
-/* [NUEVO] Gráficos: ventas por mes, más vendidos y margen */
 .mchart {
     display: grid;
     grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -2053,3 +2051,37 @@ dialog::backdrop {
         font-size: 8px;
     }
 }
+
+tr.row-click { cursor: pointer; }
+tr.row-click:hover td, tr.row-click:focus-visible td { background: var(--mint); }
+tr.row-click:focus-visible, .clickable:focus-visible, th.sortable:focus-visible { outline: 2px solid var(--primary); outline-offset: -2px; }
+.clickable { cursor: pointer; transition: background .15s, box-shadow .15s, transform .15s; }
+.stat.clickable:hover, .stat.clickable:focus-visible { box-shadow: var(--shadow); transform: translateY(-2px); }
+.agenda-item.clickable:hover, .history-item.clickable:hover { background: var(--mint); }
+.history-item.clickable { padding-inline: 8px; border-radius: 6px; }
+th.sortable { cursor: pointer; user-select: none; white-space: nowrap; }
+th.sortable:hover { color: var(--primary); }
+.sort-ind { margin-left: 5px; font-size: 9px; opacity: .55; }
+th.sortable[aria-sort="ascending"] .sort-ind, th.sortable[aria-sort="descending"] .sort-ind { opacity: 1; color: var(--primary); }
+.global-search { position: relative; }
+.search-suggest { position: absolute; top: calc(100% + 6px); left: 0; right: 0; z-index: 50; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; box-shadow: var(--shadow); padding: 6px; min-width: 260px; }
+.search-suggest[hidden] { display: none; }
+.suggest-item { display: flex; align-items: center; gap: 10px; width: 100%; border: 0; background: none; text-align: left; padding: 8px; border-radius: 6px; color: var(--foreground); }
+.suggest-item:hover, .suggest-item:focus-visible { background: var(--mint); }
+.suggest-item strong { display: block; font-size: 12px; }
+.suggest-item small { color: var(--muted); font-size: 10px; }
+.suggest-empty { padding: 10px; font-size: 12px; color: var(--muted); }
+.cal-day { position: relative; }
+.cal-add { position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; border: 0; border-radius: 50%; background: var(--mint); color: var(--mint-ink); font-weight: 700; line-height: 1; opacity: 0; transition: opacity .15s; }
+.cal-day:hover .cal-add, .cal-add:focus-visible { opacity: 1; }
+@media (hover: none) { .cal-add { opacity: 1; } }
+.modal-actions { flex-wrap: wrap; }
+.detail-list a { color: var(--primary); text-decoration: underline; }
+
+.badge-btn, .link-btn { border: 0; background: none; padding: 0; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.badge-btn:hover .badge { filter: brightness(.95); box-shadow: 0 0 0 2px var(--border); }
+.link-btn:hover, .link-btn:focus-visible { color: var(--primary); text-decoration: underline; }
+.copy-btn { margin-left: 8px; border: 1px solid var(--border); background: var(--surface); border-radius: 4px; font-size: 10px; padding: 1px 6px; color: var(--muted); }
+.copy-btn:hover { color: var(--primary); border-color: var(--primary); }
+.cal-day.drop { background: var(--mint); outline: 2px dashed var(--primary); outline-offset: -2px; }
+.cal-event[draggable="true"] { cursor: grab; }
